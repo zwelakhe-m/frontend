@@ -184,6 +184,8 @@
         <div class="relative h-48 bg-gray-200">
           <img
             [src]="getImageUrl(item)"
+            [srcset]="getImageSrcSet(item)"
+            sizes="(min-width: 1280px) 290px, (min-width: 1024px) calc((100vw - 96px) / 3), (min-width: 768px) calc((100vw - 72px) / 2), calc(100vw - 48px)"
             [alt]="item.title"
             class="w-full h-full object-cover"
             loading="lazy"

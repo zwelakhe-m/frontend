@@ -20,6 +20,9 @@ export interface FilterOptions {
   longitude?: number;
 }
 
+const CLOUDINARY_UPLOAD_PATTERN =
+  /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/)/i;
+
 @Component({
   selector: 'app-items-browse',
   standalone: true,
@@ -421,16 +424,12 @@ export class ItemsBrowseComponent implements OnInit, OnDestroy {
     return this.currencyService.format(price);
   }
 
-  getImageUrl(item: RentalItem): string {
+  getImageUrl(item: RentalItem, width = 480): string {
     // Handle both old and new image URL formats
     if (item.images && item.images.length > 0) {
       const imageUrl = item.images[0];
-      // Optimize untransformed Cloudinary URLs while leaving other URLs unchanged.
       if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-        return imageUrl.replace(
-          /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/)/i,
-          '$1f_auto,q_auto:good,w_640,c_limit/$2',
-        );
+        return this.getCloudinaryImageUrl(imageUrl, width);
       }
       // If it's a relative path, prepend the backend URL
       if (imageUrl.startsWith('/uploads/')) {
@@ -442,6 +441,24 @@ export class ItemsBrowseComponent implements OnInit, OnDestroy {
       return `${environment.apiUrl.replace(/\/api$/, '')}/uploads/${imageUrl}`;
     }
     return '/assets/images/placeholder-item.jpg';
+  }
+
+  getImageSrcSet(item: RentalItem): string | null {
+    const imageUrl = item.images?.[0];
+    if (!imageUrl || !CLOUDINARY_UPLOAD_PATTERN.test(imageUrl)) {
+      return null;
+    }
+
+    return [320, 480, 640, 960]
+      .map((width) => `${this.getCloudinaryImageUrl(imageUrl, width)} ${width}w`)
+      .join(', ');
+  }
+
+  private getCloudinaryImageUrl(imageUrl: string, width: number): string {
+    return imageUrl.replace(
+      CLOUDINARY_UPLOAD_PATTERN,
+      `$1f_auto,q_auto:eco,w_${width},c_limit/$2`,
+    );
   }
 
   clearAllFilters() {
