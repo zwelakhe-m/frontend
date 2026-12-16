@@ -425,9 +425,12 @@ export class ItemsBrowseComponent implements OnInit, OnDestroy {
     // Handle both old and new image URL formats
     if (item.images && item.images.length > 0) {
       const imageUrl = item.images[0];
-      // If it's already a full URL, return as is
+      // Optimize untransformed Cloudinary URLs while leaving other URLs unchanged.
       if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-        return imageUrl;
+        return imageUrl.replace(
+          /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/)/i,
+          '$1f_auto,q_auto:good,w_640,c_limit/$2',
+        );
       }
       // If it's a relative path, prepend the backend URL
       if (imageUrl.startsWith('/uploads/')) {
