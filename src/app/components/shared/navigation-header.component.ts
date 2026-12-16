@@ -38,17 +38,21 @@ export class NavigationHeaderComponent implements OnInit {
   protected readonly notificationsService = inject(NotificationsService);
   protected readonly messageService = inject(MessageService);
 
+  private readonly hiddenNavRoutes = ['/', '/login', '/register'];
+
   // State
   protected currentUser = signal<User | null>(null);
   protected isAuthenticated = signal(false);
   protected showMobileMenu = signal(false);
   protected showUserMenu = signal(false);
-  protected currentRoute = signal('');
-  protected shouldShowNav = signal(true);
+  protected currentRoute = signal(this.router.url);
+  protected shouldShowNav = signal(this.shouldShowNavigation(this.router.url));
   protected unreadMessagesCount = signal(0);
 
-  // Routes where navigation should be hidden
-  private readonly hiddenNavRoutes = ['/', '/login', '/register'];
+  private shouldShowNavigation(url: string): boolean {
+    const path = url.split(/[?#]/, 1)[0] || '/';
+    return !this.hiddenNavRoutes.includes(path);
+  }
 
   // Navigation items for authenticated users
   protected readonly navItems = [
@@ -80,9 +84,9 @@ export class NavigationHeaderComponent implements OnInit {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
-        this.currentRoute.set(event.url);
+        this.currentRoute.set(event.urlAfterRedirects);
         // Show/hide navigation based on current route
-        this.shouldShowNav.set(!this.hiddenNavRoutes.includes(event.url));
+        this.shouldShowNav.set(this.shouldShowNavigation(event.urlAfterRedirects));
       });
 
     // Close menus when clicking outside (browser only)

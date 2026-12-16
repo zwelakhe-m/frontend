@@ -115,7 +115,7 @@
   <section class="pt-32 pb-20 px-6">
     <div class="max-w-7xl mx-auto text-center">
       <!-- Hero Content -->
-      <div class="animate-fade-in-up">
+      <div>
         <h2 class="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
           Rent Anything,
           <span class="text-gradient block">Anywhere</span>
@@ -127,7 +127,7 @@
       </div>
 
       <!-- Search Bar -->
-      <div class="animate-fade-in-up max-w-4xl mx-auto mb-12" style="animation-delay: 0.2s">
+      <div class="max-w-4xl mx-auto mb-12">
         <form
           class="rounded-2xl shadow-lg bg-white/70 p-4"
           (ngSubmit)="searchItems(searchTerm, locationTerm)"
@@ -225,8 +225,7 @@
 
       <!-- CTA Buttons -->
       <div
-        class="animate-fade-in-up flex flex-col sm:flex-row gap-4 justify-center"
-        style="animation-delay: 0.4s"
+        class="flex flex-col sm:flex-row gap-4 justify-center"
       >
         <button
           (click)="navigateToBrowse()"
